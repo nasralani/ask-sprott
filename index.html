@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Sprott Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shipped product shown to an associate dean
+   IDEA the student's phone and the advisor's Outlook inbox, side by side, live
+   PICTURE the phone app itself, every tap visibly lands as a complete request on the right
+   COLOUR white ground, black ink, Sprott red accent, green for "you're fine", soft grey panels
+   TYPE Archivo for headings, Inter for text
+   LAYOUT laptop: phone left, inbox right; phone: title, phone, inbox stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5b5b5b,#a9a9a9);--panel:light-dark(#f3f3f1,#1d1d1d);--line:light-dark(#dedede,#333);--red:#c8102e;--redsoft:light-dark(#fbe7ea,#3a1419);--ok:light-dark(#0f7a3d,#4ccf83);--oksoft:light-dark(#e3f5ea,#12301f);--warn:light-dark(#9a5b00,#f0b04a);--warnsoft:light-dark(#fff2dc,#33260f);--card:light-dark(#ffffff,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{padding:22px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(28px,4vw,40px)}
+.top p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+.top .note{font-size:13px;color:var(--mute)}
+.reset{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px}
+.stage{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 40px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.lab{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px}
+/* phone */
+.phone{width:100%;max-width:390px;height:780px;margin:0 auto;border-radius:44px;background:#0d0d0d;padding:12px;box-shadow:0 1px 0 #333 inset,0 20px 40px -24px rgba(0,0,0,.5)}
+.screen{height:100%;border-radius:34px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:13px;font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 14px 10px;border-bottom:1px solid var(--line);min-height:52px}
+.bar h2{font-size:18px;flex:1}
+.back{border:0;background:none;width:44px;height:44px;border-radius:12px;font-size:22px}
+.back[hidden]{display:block;visibility:hidden}
+.who{font-size:13px;color:var(--mute);text-align:right}
+.body{flex:1;overflow-y:auto;padding:16px}
+.q{font-family:Archivo,Inter,sans-serif;font-size:24px;font-weight:800;margin:4px 0 14px;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--mute);margin:-8px 0 14px;font-size:15px}
+.dl{background:var(--red);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.dl .n{font-family:Archivo,sans-serif;font-size:40px;font-weight:800;line-height:1}
+.dl .t{font-weight:600}
+.dl .d{opacity:.85;font-size:14px}
+.dl button{margin-top:10px;background:#fff;color:#111;border:0;border-radius:12px;padding:10px 14px;font-weight:600;min-height:44px;width:100%}
+.search{display:flex;gap:8px;margin-bottom:14px}
+.search input{flex:1;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;text-align:left;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.tile:hover{border-color:var(--red)}
+.tile b{font-size:16px;line-height:1.2}
+.tile span{font-size:13px;color:var(--mute)}
+.ic{width:30px;height:30px;border-radius:9px;background:var(--redsoft);color:var(--red);display:grid;place-items:center;font-weight:800;font-family:Archivo,sans-serif}
+.chips{display:flex;flex-direction:column;gap:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;text-align:left;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chip:hover{border-color:var(--red)}
+.chip small{color:var(--mute);font-size:13px;display:block}
+.chip.on{border-color:var(--red);background:var(--redsoft)}
+.chip .ck{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px}
+.chip.on .ck{background:var(--red);border-color:var(--red);color:#fff}
+.go{width:100%;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:600;padding:14px;min-height:52px;margin-top:14px}
+.go:disabled{opacity:.4;cursor:default}
+.ghost{width:100%;border:1px solid var(--line);background:none;border-radius:14px;padding:12px;min-height:48px;margin-top:10px}
+.ans{border-radius:16px;padding:16px;margin-bottom:12px}
+.ans.ok{background:var(--oksoft)}
+.ans.warn{background:var(--warnsoft)}
+.ans.info{background:var(--panel)}
+.ans h3{font-size:20px;margin-bottom:6px}
+.ans.ok h3{color:var(--ok)}
+.ans.warn h3{color:var(--warn)}
+.ans p{margin:4px 0}
+.ans ol{margin:6px 0 0;padding-left:20px}
+.steps{display:flex;gap:6px;margin:-4px 0 14px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--red)}
+.sum{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:6px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:15px}
+.sum div:first-child{border-top:0}
+.sum span{color:var(--mute)}
+.sum b{text-align:right;font-weight:600}
+.big{font-size:64px;text-align:center;line-height:1;margin:18px 0 6px;color:var(--ok);font-family:Archivo,sans-serif;font-weight:800}
+textarea{width:100%;font:16px/1.4 Inter,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:84px;resize:vertical}
+.cal{list-style:none;margin:0 0 12px;padding:0}
+.cal li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.cal .dt{font-family:Archivo,sans-serif;font-weight:800;font-size:15px;line-height:1.1}
+.cal .in{font-size:13px;color:var(--mute);white-space:nowrap}
+.toast{background:var(--ok);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+/* inbox */
+.inbox{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.ihead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ihead h2{font-size:20px}
+.tabs{display:flex;gap:6px}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));border-bottom:1px solid var(--line)}
+.stats div{padding:12px 16px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-family:Archivo,sans-serif;font-size:28px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.folders{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.folders span{background:var(--panel);border-radius:8px;padding:4px 10px}
+.mail{border-bottom:1px solid var(--line)}
+.mail>button{width:100%;text-align:left;background:none;border:0;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;min-height:56px}
+.mail.new>button{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.t-ov{background:var(--redsoft);color:var(--red)}
+.t-ex{background:var(--warnsoft);color:var(--warn)}
+.t-ot{background:var(--panel);color:var(--ink)}
+.t-bad{background:var(--redsoft);color:var(--red)}
+.subj{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.from{font-size:13px;color:var(--mute);grid-column:2}
+.time{font-size:13px;color:var(--mute);white-space:nowrap}
+.ok-b{color:var(--ok);font-size:13px;font-weight:600;grid-column:3;white-space:nowrap}
+.det{padding:0 16px 14px 16px}
+.det .sum{margin-bottom:10px}
+.tpl{display:flex;flex-wrap:wrap;gap:6px}
+.tpl .yes{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.cdraft{width:100%;background:var(--panel);border-left:3px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 12px;font-size:14px}
+.cdraft p{margin:6px 0 0}
+.tpl button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px}
+.raw{font-size:15px;background:var(--panel);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.miss{font-size:13px;color:var(--red);font-weight:600}
+.how{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+.how h2{font-size:22px;margin-bottom:10px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px}
+.urgbtn{width:100%;margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;min-height:48px;text-align:left;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.urgbtn:hover{border-color:var(--red)}
+.appr{font-size:13px;color:var(--mute);margin:0 0 12px}
+.t-urg{background:var(--red);color:#fff}
+.t-auto{background:var(--oksoft);color:var(--ok)}
+.cintro{padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px;background:color-mix(in srgb,var(--panel) 50%,transparent)}
+.crd{padding:14px 16px;border-bottom:1px solid var(--line)}
+.crd .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
+.crd .qq{font-weight:600;font-size:16px}
+.crd .aa{margin:6px 0;padding:10px 12px;border-left:3px solid var(--line);background:var(--panel);border-radius:0 8px 8px 0;font-size:15px}
+.crd.draft{background:color-mix(in srgb,var(--warn) 7%,transparent)}
+.crd.draft .aa{border-left-color:var(--warn)}
+.crd .src{font-size:13px;color:var(--mute)}
+.crd .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.crd .acts button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;font-size:14px}
+.crd .acts .yes{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.used{white-space:nowrap;font-size:13px;color:var(--mute)}
+.solo .stage{grid-template-columns:minmax(0,1fr)}
+.solo .stage>section+section,.solo .how,.solo .lab{display:none}
+.modes{font-size:14px;margin-top:6px}
+.modes a{color:var(--red);font-weight:600}
+@media(max-width:600px){.solo .top{display:none}.solo .stage{padding:0}.solo .phone{height:100svh;max-width:none;border-radius:0;padding:0;box-shadow:none}.solo .screen{border-radius:0}}
+.screen{position:relative}
+.push{position:absolute;left:10px;right:10px;top:34px;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);text-align:left;width:calc(100% - 20px);font-size:14px}
+.push b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.done-b{color:var(--ok);font-size:13px;font-weight:600;white-space:nowrap;grid-column:3}
+.ways div{border-top:3px solid var(--red);background:var(--panel);border-radius:0 0 12px 12px;padding:12px 14px;font-size:15px}
+.ways b{display:block}
+@media(prefers-reduced-motion:no-preference){.mail.new>button{animation:land .9s ease-out}@keyframes land{from{background:color-mix(in srgb,var(--ok) 35%,transparent)}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Ask Sprott</h1>
+    <p>One place first-years tap instead of emailing. Try it on the phone: every request lands in the advisor inbox on the right, complete and already sorted. Open Answer cards to see an advisor approve an AI draft once.</p>
+    <div class="note">Student prototype for TIMG 5001. Deadlines from Carleton's Winter 2027 academic calendar; courses, rules and students are sample data. Not an official Carleton service.</div>
+    <div class="modes" id="modes"></div>
+  </div>
+  <button class="reset" id="reset">Reset demo</button>
+</header>
+
+<main class="stage">
+  <section>
+    <p class="lab">What the student sees</p>
+    <div class="phone"><div class="screen">
+      <div class="sb"><span>9:41</span><span>Sprott</span></div>
+      <div class="bar"><button class="back" id="back" aria-label="Back">&larr;</button><h2 id="ttl">Ask Sprott</h2><div class="who">Signed in<br>Jordan L.</div></div>
+      <div class="body" id="body"></div>
+      <div id="pushbox"></div>
+    </div></div>
+  </section>
+  <section>
+    <p class="lab">What the advisors see (plain Outlook, sorted by rules)</p>
+    <div class="inbox">
+      <div class="ihead"><h2>Advising inbox</h2><div class="tabs"><button id="tNow" class="on">Inbox</button><button id="tCards">Answer cards</button><button id="tBefore">Before</button></div></div>
+      <div id="inbox"></div>
+    </div>
+  </section>
+</main>
+
+<section class="how">
+  <h2>Where students meet it, at the moment they need it</h2>
+  <div class="ways">
+    <div><b>Instead of the email address</b>The advising web page shows one button: Ask Sprott.</div>
+    <div><b>Inbox auto-reply</b>Anyone who still emails gets one line back with the link. No wall of text.</div>
+    <div><b>Brightspace and Carleton Central</b>A link in the first-year course shells and on the registration screen.</div>
+    <div><b>Orientation and BUSI 1001</b>A QR code in week 1. Students add the deadlines to their phone in class.</div>
+  </div>
+  <h2 style="margin-top:28px">Where AI helps, behind the scenes</h2>
+  <div class="ways">
+    <div><b>Finds the gaps</b>AI sorts last September's emails, with names removed, and ranks the questions asked most.</div>
+    <div><b>Drafts answer cards</b>Microsoft Copilot, Carleton's approved AI, drafts the gaps from official pages, with the source attached.</div>
+    <div><b>Advisors approve once</b>Each card is checked once, then reused all term. Advisors approve answers, not emails.</div>
+    <div><b>Students only see approved cards</b>Search picks the closest approved card. AI never writes to a student or decides a case.</div>
+  </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SNUM='101234567';
+const COURSES=[{c:'STAT 2606',n:'Business Statistics I',pop:1},{c:'BUSI 2002',n:'Managerial Accounting',pop:1},{c:'BUSI 2400',n:'Financial Management',pop:1},{c:'ECON 1401',n:'Microeconomics',pop:1},{c:'BUSI 1001',n:'Introduction to Business'},{c:'BUSI 1002',n:'Business Essentials'},{c:'BUSI 2101',n:'Organizational Behaviour'},{c:'BUSI 2204',n:'Marketing Fundamentals'},{c:'BUSI 2702',n:'Information Systems'},{c:'BUSI 3005',n:'Income Taxation'},{c:'ECON 1402',n:'Macroeconomics'},{c:'MATH 1009',n:'Mathematics for Business'}];
+const clist=()=>{const q=(s.cq||'').trim().toLowerCase().replace(/\s+/g,' ');const L=q?COURSES.filter(c=>c.c.toLowerCase().includes(q)||c.c.toLowerCase().replace(' ','').includes(q.replace(' ',''))||c.n.toLowerCase().includes(q)):COURSES.filter(c=>c.pop);return (q?'':'<p class="sub" style="margin:0 0 8px">Most requested</p>')+(L.length?L.slice(0,6).map(c=>chip(c.c,c.n,'ovc:'+c.c,s.ov.c===c.c)).join(''):'<p class="sub">No match. Check the code on your timetable.</p>')};
+const SECTIONS=[{s:'A',d:'Tue and Thu, 8:35'},{s:'B',d:'Tue, 18:05'},{s:'C',d:'Mon and Wed, 13:05'}];
+const DEAD=[{k:'add',t:'Last day to add a Winter course',d:'2027-01-19'},{k:'fee',t:'Last day to drop for a full refund',d:'2027-01-31'},{k:'wdn',t:'Last day to withdraw (WDN on transcript, no GPA effect)',d:'2027-03-15'},{k:'exam',t:'Final exams begin',d:'2027-04-11'}];
+const REQ=[{c:'BUSI 1001',n:'Introduction to business'},{c:'BUSI 1002',n:'Business essentials'},{c:'ECON 1001',n:'Introductory economics'},{c:'MATH 1009',n:'Mathematics for business'}];
+const ELECT=['PSYC 1001','SOCI 1001','ENGL 1009','LAWS 1000'];
+const seedCards=()=>[
+ {id:'c8',rank:7,fix:'Website fix suggested: this answer is hard to find on the Sprott site. Link it from the first-year Start here page.',st:'draft',q:'Can I take a course at another university?',from:38,k:['another university','other university','another school','other school','letter of permission','transfer a course'],h:'Yes, with a Letter of Permission',p:'Get it approved by the Registrar’s Office before you register at the other school, or the credit may not count.',src:'Registrar: Letter of Permission page',used:0},
+ {id:'c7',rank:8,st:'changed',q:'When do exams start?',k:['exam','final'],h:'Exams start Apr 11',p:'Your personal exam schedule appears in Carleton Central in March.',dl:'exam',src:'Registrar: Academic dates page (updated Nov 28)',used:96},
+ {id:'c1',rank:1,tpl:1,st:'live',q:'Last day to drop without it on my transcript?',k:['drop','transcript','withdraw','wdn'],h:'Drop by Jan 31 to keep it off your transcript',p:'From Feb 1 to Mar 15, a drop shows as WDN on your transcript. WDN does not affect your GPA.',dl:'fee',src:'Registrar: Academic dates',used:412},
+ {id:'c2',rank:2,tpl:1,st:'live',q:'How do I add a course?',k:['add','late','register','registration','sign up','enrol','enroll'],h:'Add courses until Jan 19',p:'Carleton Central, then Registration, then Add or drop classes. Three taps.',dl:'add',src:'Registrar: How to register',used:380},
+ {id:'c6',rank:3,tpl:1,st:'live',q:'My course is blocked or full',k:['override','prerequisite','prereq','full','blocked'],h:'Course blocked?',p:'Use "Get into a course". It takes about a minute and goes straight to an advisor.',go:'ov1',src:'Sprott advising',used:310},
+ {id:'c3',rank:4,tpl:1,st:'live',q:'When do I get a full refund?',k:['refund','fee','money','tuition'],h:'Full refund until Jan 31',p:'Drop by then and the course fee comes off your account.',dl:'fee',src:'Student Accounts: Fee deadlines',used:296},
+ {id:'c4',rank:5,tpl:1,st:'live',q:'Which elective should I take?',k:['elective','which course','what should i take'],h:'Any listed elective counts',p:'Pick one you like. You can switch until Jan 19, so this choice is easy to fix.',src:'Sprott: First-year program page',used:255},
+ {id:'c5',rank:6,tpl:1,st:'live',q:'Am I on track to graduate?',k:['audit','graduate','on track','degree'],h:'Your degree audit shows what is left',p:'Or tap "Check my schedule" for a quick yes or no.',src:'Registrar: Degree audit',used:190}];
+const match=q=>{q=q.toLowerCase();return s.cards.find(f=>f.st!=='draft'&&f.st!=='off'&&f.k.some(k=>q.includes(k)))};
+const fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const daysTo=d=>Math.round((new Date(d+'T00:00:00')-today())/864e5);
+const nextDl=()=>DEAD.find(x=>daysTo(x.d)>=0)||DEAD[DEAD.length-1];
+const seed=()=>[
+ {type:'auto',subj:'[AUTO-ANSWERED] "last day to drop?" | approved card sent',from:'Ask Sprott auto-reply',time:'8:20',f:[['Student wrote','When is the last day to drop a fall course?'],['Reply sent','Approved card: Drop by Jan 31 to keep it off your transcript, with link'],['Advisor time','None']]},
+ {type:'ov',subj:'[OVERRIDE] BUSI 2400 C | 101998877 | Course full',from:'Ask Sprott for Priya S.',time:'8:12',f:[['Student #','101998877'],['Course','BUSI 2400 C'],['Blocked by','Course full'],['Reason','Graduating requirement this term']]},
+ {type:'ex',subj:'[EXCEPTION] Late withdrawal | 101445566 | Medical',from:'Ask Sprott for Sam K.',time:'7:55',f:[['Student #','101445566'],['Course','ECON 1401 A'],['Request','Withdraw after deadline'],['Reason','Medical'],['Documents','Attached']]},
+ {type:'ot',subj:'[QUESTION] Program change | 101223344',from:'Ask Sprott for Alex M.',time:'7:40',f:[['Student #','101223344'],['Already checked','Website, degree audit'],['Situation','Want to move from BIB to BCom, what do I lose?']]}];
+let s;
+const reset=()=>{s={reqs:[{rid:'r0',title:'BUSI 2002 B',kind:'Course full override',st:'approved',next:'Approved. Next step: register in Carleton Central.'}],note:null,cq:'',cards:seedCards(),ur:{},stack:['home'],ov:{},sch:new Set(['BUSI 1001','ECON 1001','MATH 1009','PSYC 1001']),ex:{},ot:{chk:new Set()},q:'',res:2,inbox:seed(),open:-1,tab:'now',cal:false,last:null};render()};
+const go=r=>{s.stack.push(r);render()};
+const home=()=>{s.stack=['home'];render()};
+const B=document.getElementById('body'),T=document.getElementById('ttl'),BK=document.getElementById('back'),IB=document.getElementById('inbox');
+const steps=(n,of)=>'<div class="steps">'+Array.from({length:of},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')+'</div>';
+const chip=(label,small,act,on)=>`<button class="chip${on?' on':''}" data-a="${act}"><span>${esc(label)}${small?`<small>${esc(small)}</small>`:''}</span><span>&rsaquo;</span></button>`;
+const box=(label,small,act,on)=>`<button class="chip${on?' on':''}" data-a="${act}"><span>${esc(label)}${small?`<small>${esc(small)}</small>`:''}</span><span class="ck">${on?'&#10003;':''}</span></button>`;
+const helped=()=>`<button class="go" data-a="yes">That answers it</button><button class="ghost" data-a="person">I still need a person</button>`;
+const send=(m,req)=>{const rid='r'+Date.now();s.inbox.unshift({...m,rid,time:'now',fresh:true});s.open=0;s.tab='now';if(req)s.reqs.unshift({rid,st:'review',next:'Your request has everything we need. No action needed right now.',...req})};
+const V={
+ home(){const n=nextDl(),d=daysTo(n.d);return [`Ask Sprott`,`
+  <div class="dl"><div class="d">Next deadline</div><div class="n">${d>=0?d+' days':'Passed'}</div><div class="t">${esc(n.t)}, ${fmt(n.d)}</div>
+  <button data-a="cal">${s.cal?'&#10003; All deadlines are in your calendar':'Put all deadlines in my phone calendar'}</button></div>
+  <form class="search" id="sf"><input id="sq" placeholder="Ask anything, e.g. last day to drop" value="${esc(s.q)}" autocomplete="off" aria-label="Ask a question"></form>
+  <div class="tiles">
+   <button class="tile" data-a="go:ov1"><span class="ic">+</span><b>Get into a course</b><span>Blocked or full</span></button>
+   <button class="tile" data-a="go:sch"><span class="ic">&#10003;</span><b>Check my schedule</b><span>Am I on track?</span></button>
+   <button class="tile" data-a="go:miss"><span class="ic">!</span><b>I missed a deadline</b><span>See what you can still do</span></button>
+   <button class="tile" data-a="go:ot"><span class="ic">?</span><b>Something else</b><span>Talk to an advisor</span></button>
+  </div>
+  <button class="urgbtn" data-a="go:urg"><span>I'm worried, or it's urgent</span><span>&rsaquo;</span></button>
+  <button class="urgbtn" data-a="go:reqs"><span>My requests</span><span>${s.reqs.filter(r=>r.st==='review').length?`<span class="tag t-ex">${s.reqs.filter(r=>r.st==='review').length} under review</span>`:''} &rsaquo;</span></button>`]},
+ reqs(){const lab={review:['t-ex','Under review'],approved:['t-auto','Approved'],declined:['t-ov','Not approved'],meeting:['t-ot','Meeting offered'],call:['t-ot','Call booked'],replied:['t-auto','Answered']};
+  const stage=st=>st==='review'?2:3;
+  return ['My requests',`<p class="sub" style="margin:0 0 12px">Everything you've sent, and where it is.</p>`+s.reqs.map(r=>`<div class="ans info" style="background:var(--card);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(r.title)}</b><span class="tag ${lab[r.st][0]}">${lab[r.st][1]}</span></div><p class="appr" style="margin:4px 0 8px">${esc(r.kind)}</p><div class="steps" style="margin:0 0 4px">${[1,2,3].map(i=>`<i class="${i<=stage(r.st)?'on':''}"></i>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mute)"><span>Submitted</span><span>Review</span><span>Decision</span></div><p style="margin-top:8px;font-size:15px">${esc(r.next)}</p></div>`).join('')+`<button class="go" data-a="home">Back to start</button>`]},
+ ans(){const hit=match(s.q);
+  if(!hit)return ['Your question',`<p class="sub">You asked: ${esc(s.q)}</p><div class="ans info"><h3>Let's get you to a person</h3><p>There's no approved answer for that yet. Tell an advisor in two taps.</p></div><button class="go" data-a="person">Ask an advisor</button>`];
+  const ap=`<p class="appr">Approved by Sprott Advising. Source: ${esc(hit.src)}</p>`;
+  if(hit.go)return ['Your question',`<div class="ans info"><h3>${esc(hit.h)}</h3><p>${esc(hit.p)}</p></div>${ap}<button class="go" data-a="go:${hit.go}">Get into a course</button>`];
+  const dl=hit.dl?DEAD.find(x=>x.k===hit.dl):null;
+  return ['Your question',`<p class="sub">You asked: ${esc(s.q)}</p><div class="ans ok"><h3>${esc(hit.h)}</h3><p>${esc(hit.p)}</p>${dl?`<p><b>${daysTo(dl.d)>=0?daysTo(dl.d)+' days left':'This date has passed'}</b></p>`:''}</div>${ap}${helped()}`]},
+ urg(){return ['Get help now',`<div class="q">What's going on?</div><p class="sub">An advisor sees this first, today.</p><div class="chips">${['I might fail a course','I’m worried I won’t graduate on time','Something personal is affecting my studies','Something else urgent'].map(x=>chip(x,'','urr:'+x,s.ur.r===x)).join('')}</div>
+  <p class="sub" style="margin-top:16px">Anything you want them to know? (optional)</p><textarea id="urn" placeholder="A few words is enough">${esc(s.ur.n||'')}</textarea>
+  <button class="go" data-a="ursend" ${s.ur.r?'':'disabled'}>Send to an advisor now</button>
+  <div class="ans info" style="margin-top:14px"><p><b>Need to talk to someone right now?</b> Carleton Health and Counselling Services can help. In an emergency, call 911.</p></div>`]},
+ urdone(){return ['Get help now',`<div class="big">&#10003;</div><div class="ans ok"><h3>You're at the top of the list</h3><p>Our target: an advisor contacts you within 1 business day. Track it in My requests. You don't need to email as well.</p></div><div class="ans info"><p><b>Need to talk to someone right now?</b> Carleton Health and Counselling Services can help. In an emergency, call 911.</p></div><button class="go" data-a="home">Done</button>`]},
+ ov1(){return ['Get into a course',steps(1,4)+`<div class="q">Which course?</div><div class="search" style="margin-bottom:10px"><input id="cq" placeholder="Type a course code, e.g. STAT 2606" value="${esc(s.cq||'')}" autocomplete="off" aria-label="Search courses"></div><div class="chips" id="clist">${clist()}</div>`]},
+ ov2(){return ['Get into a course',steps(2,4)+`<div class="q">Which section of ${esc(s.ov.c)}?</div><div class="chips">${SECTIONS.map(x=>chip('Section '+x.s,x.d,'ovs:'+x.s,s.ov.s===x.s)).join('')}</div>`]},
+ ov3(){return ['Get into a course',steps(3,4)+`<div class="q">What's stopping you?</div><div class="chips">${['Prerequisite','Course is full','Time conflict','Program restriction','Something else'].map(x=>chip(x,'','ovb:'+x,s.ov.b===x)).join('')}</div>`]},
+ ovx(){return ['Get into a course',steps(3,4)+`<div class="q">Tell us what's stopping you</div><p class="sub">One sentence is enough.</p><textarea id="ovx" placeholder="e.g. It says I'm not in the right program">${esc(s.ov.x||'')}</textarea><button class="go" data-a="ovxn">Next</button>`]},
+ ov4(){return ['Get into a course',steps(3,4)+`<div class="q">Where did you take the prerequisite?</div><div class="chips">${['High school','Another university or college','I am taking it now','I have not taken it'].map(x=>chip(x,'','ovw:'+x,s.ov.w===x)).join('')}</div>`]},
+ ovno(){const w=s.ov.w;return ['Get into a course',`<div class="ans warn"><h3>${w==='High school'?'High school courses usually don’t count here':'You usually need the prerequisite first'}</h3><p>Overrides for this reason are rarely approved. Here's the usual path:</p><ol><li>Register for the first-year course this term.</li><li>Take ${esc(s.ov.c)} next term.</li></ol></div><p class="sub">Most students in this spot are still on track to graduate on time. Rule set by Sprott Advising.</p><button class="go" data-a="yes">OK, I'll do that</button><button class="ghost" data-a="ovrev">Ask an advisor to review anyway</button>`]},
+ ov5(){const sec=SECTIONS.find(x=>x.s===s.ov.s);return ['Get into a course',steps(4,4)+`<div class="q">Send this to an advisor?</div>
+  <div class="sum"><div><span>Student #</span><b>${SNUM}</b></div><div><span>Course</span><b>${esc(s.ov.c)} ${esc(s.ov.s)}</b></div><div><span>Section time</span><b>${esc(sec.d)}</b></div><div><span>Blocked by</span><b>${esc(s.ov.b)}</b></div>${s.ov.w?`<div><span>Prerequisite</span><b>${esc(s.ov.w)}</b></div>`:''}${s.ov.x?`<div><span>Details</span><b>${esc(s.ov.x)}</b></div>`:''}</div>
+  <p class="sub" style="margin-top:12px">Anything to add? (optional)</p><textarea id="ovn" placeholder="e.g. I need it to graduate this year">${esc(s.ov.n||'')}</textarea>
+  <button class="go" data-a="ovsend">Send request</button>`]},
+ sch(){return ['Check my schedule',`<div class="q">Tick what you registered for</div><p class="sub">In the real version this fills in from Carleton Central.</p>
+  <div class="chips">${REQ.map(r=>box(r.c,r.n,'sc:'+r.c,s.sch.has(r.c))).join('')}${ELECT.map(e=>box(e,'Elective','sc:'+e,s.sch.has(e))).join('')}</div><button class="go" data-a="go:schr">Check it</button>`]},
+ schr(){const miss=REQ.filter(r=>!s.sch.has(r.c)),el=ELECT.filter(e=>s.sch.has(e)).length;
+  if(!miss.length&&el)return ['Check my schedule',`<div class="ans ok"><h3>&#10003; You're on track</h3><p><b>Why:</b></p><ul style="margin:4px 0 0;padding-left:20px"><li>All ${REQ.length} required courses for this term</li><li>${el} eligible elective${el>1?'s':''} from the approved list</li><li>No time conflicts</li></ul></div><div class="ans info"><p><b>What's next:</b> nothing, unless you change courses. Changes are open until ${fmt(DEAD[0].d)}.</p></div><p class="appr">Checked against: Sprott first-year program requirements (sample). Your degree audit is the official record.</p><button class="go" data-a="go:self">Show me how to check this myself</button><button class="ghost" data-a="person">I still need a person</button>`];
+  return ['Check my schedule',`<div class="ans warn"><h3>One fix and you're set</h3>${miss.map(r=>`<p>Add <b>${esc(r.c)}</b> (${esc(r.n)})</p>`).join('')}${el?'':'<p>Add one elective from the list</p>'}<p>Do it by <b>${fmt(DEAD[0].d)}</b>. ${daysTo(DEAD[0].d)>=0?daysTo(DEAD[0].d)+' days left.':''}</p></div><p class="sub"><b>Why:</b> every first-year needs all ${REQ.length} required courses this term. This is easy to fix, and you don't need an advisor for it.</p><button class="go" data-a="fix">I fixed it, check again</button><button class="ghost" data-a="person">I still need a person</button>`]},
+ self(){return ['Check it yourself',`<div class="q">Check it yourself next time</div><p class="sub">Two minutes, any time you change courses.</p><div class="ans info"><ol style="margin:0;padding-left:20px"><li style="margin-bottom:8px">Open <b>Carleton Central</b> and choose <b>myAudit</b>.</li><li style="margin-bottom:8px">Run an audit for your program.</li><li style="margin-bottom:8px">Green checks mean a requirement is met. Anything red tells you what's missing.</li></ol></div><p class="appr">If something looks wrong, tap Check my schedule again or ask an advisor.</p><button class="go" data-a="yes">Got it</button>`]},
+ miss(){return ['Missed a deadline',`<div class="q">What did you miss?</div><div class="chips">
+  ${chip('Adding a course','After '+fmt(DEAD[0].d),'mx:add')}${chip('Dropping without WDN','After '+fmt(DEAD[1].d),'mx:wdn')}${chip('Withdrawing from a course','After '+fmt(DEAD[2].d),'mx:late')}</div>
+  <div class="q" style="font-size:18px;margin-top:20px">Coming up</div><ul class="cal">${DEAD.map(d=>`<li><span class="dt">${fmt(d.d)}</span><span>${esc(d.t)}</span><span class="in">${daysTo(d.d)>=0?daysTo(d.d)+' days':'passed'}</span></li>`).join('')}</ul>`]},
+ mx(){const k=s.ex.k;
+  if(k==='wdn')return ['Missed a deadline',`<div class="ans ok"><h3>This is usually fine</h3><p>You can still withdraw until ${fmt(DEAD[2].d)}. It shows as WDN on your transcript but does not change your GPA.</p><ol><li>Carleton Central, then Add or drop classes.</li><li>Choose the course and pick Withdraw.</li></ol></div>${helped()}`];
+  return ['Missed a deadline',`<div class="ans info"><h3>${k==='add'?'You can ask for a late add':'Late withdrawal is possible for serious reasons'}</h3><p>${k==='add'?'Approval is faster with your instructor’s OK.':'For example illness or a family emergency. You’ll need documents.'}</p></div><div class="q" style="font-size:18px">Why did you miss it?</div><div class="chips">${(k==='add'?['I was waitlisted','Technical problem','Changed program','Other']:['Medical','Family emergency','Other serious reason']).map(x=>chip(x,'','exr:'+x,s.ex.r===x)).join('')}</div>`]},
+ exf(){const k=s.ex.k;return ['Missed a deadline',`<div class="q">Send your request</div><div class="sum"><div><span>Student #</span><b>${SNUM}</b></div><div><span>Request</span><b>${k==='add'?'Late add':'Late withdrawal'}</b></div><div><span>Reason</span><b>${esc(s.ex.r)}</b></div></div>
+  <p class="sub" style="margin-top:12px">Which course?</p><div class="chips">${COURSES.map(c=>chip(c.c,c.n,'exc:'+c.c,s.ex.c===c.c)).join('')}</div>
+  ${k==='late'?`<button class="ghost" data-a="att">${s.ex.att?'&#10003; Document attached':'Attach a document (optional now)'}</button>`:''}
+  <button class="go" data-a="exsend" ${s.ex.c?'':'disabled'}>Send request</button>`]},
+ ot(){const c=['The Sprott website','My degree audit','The academic calendar'];return ['Talk to an advisor',`<div class="q">What have you checked already?</div><div class="chips">${c.map(x=>box(x,'','oc:'+x,s.ot.chk.has(x))).join('')}</div>
+  <p class="sub" style="margin-top:16px">Your situation in one sentence</p><textarea id="ots" placeholder="e.g. I want to switch from BIB to BCom. What would I lose?">${esc(s.ot.t||'')}</textarea>
+  <button class="go" data-a="otsend">Send to an advisor</button>`]},
+ done(){const L=s.last;return ['Sent',`<div class="big">&#10003;</div><div class="ans ok"><h3>Sent. It has everything we need.</h3><p>Our target is a reply within 2 business days. Track it in My requests, so there's no need to email to check.</p></div><div class="sum">${L.f.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div><button class="go" data-a="go:reqs">See My requests</button><button class="ghost" data-a="home">Done</button>`]},
+ thanks(){return ['Ask Sprott',`<div class="big">&#10003;</div><div class="ans ok"><h3>Sorted, no email needed</h3><p>Next time, Ask Sprott is right here.</p></div><button class="go" data-a="home">Back to start</button>`]}
+};
+const inboxHTML=()=>{
+ if(s.tab==='before'){const raw=[
+  {s:'override',b:'hi can i get an override for the tax course thanks',m:'Student #, course code, section, reason'},
+  {s:'Need help registering!!',b:'I am trying to register for the stats class but it says I can’t because of a prerequisite. I took it in high school. Can you put me in? It’s the Tuesday one.',m:'Student #, course code, section'},
+  {s:'Just want to make sure',b:'I read the registration page and I think I’m supposed to take BUSI 1001 and BUSI 1002 in the fall, which I’ve registered for. I just want to confirm I did it right.',m:'Nothing. The student was already right.'},
+  {s:'Nobody told me',b:'I missed the deadline to withdraw and I never got any notice about it. Can you make an exception?',m:'Student #, course, reason, documents'}];
+  return `<div class="stats"><div><b>8,000+</b><span>emails in September</span></div><div><b>127</b><span>per advisor, per day</span></div><div><b>~530 h</b><span>advisor time in the month</span></div></div>`+raw.map(r=>`<div class="mail"><button><span class="tag t-bad">Unsorted</span><span class="subj">${esc(r.s)}</span><span class="time">Sep</span></button><div class="det"><p class="raw">${esc(r.b)}</p><div class="miss">Missing: ${esc(r.m)}</div></div></div>`).join('')+`<div class="folders">Example emails from the brief. Each one needs reading, sorting and usually a follow-up.</div>`;}
+ if(s.tab==='cards'){const C=s.cards,live=C.filter(c=>c.st==='live'||c.st==='changed').length,need=C.filter(c=>c.st==='draft'||c.st==='changed').length,uses=C.reduce((a,c)=>a+c.used,0);
+  const row=c=>{const head=c.st==='draft'?`<span class="tag t-ex">Drafted with Copilot</span><span>No template yet. #${c.rank} question last September (${c.from} emails).</span>`:c.st==='changed'?`<span class="tag t-ov">Source changed</span><span>#${c.rank} question. Official page was updated. Check before it stays live.</span>`:`<span class="tag t-auto">Live</span><span>${c.fresh?'Just approved by an advisor':c.tpl?'From an advisor template':'Approved by an advisor'}</span><span class="used">#${c.rank} in September</span><span class="used">Review by Apr 30, 2027</span><span class="used">Used ${c.used} time${c.used===1?'':'s'} this term</span>`;
+   const acts=c.edit?`<div class="acts"><button class="yes" data-a="csv:${c.id}">Save and approve</button><button data-a="cex:${c.id}">Cancel</button></div>`:c.st==='draft'?`<div class="acts"><button class="yes" data-a="cap:${c.id}">Approve</button><button data-a="ced:${c.id}">Edit</button><button data-a="cre:${c.id}">Reject</button></div>`:c.st==='changed'?`<div class="acts"><button class="yes" data-a="cap:${c.id}">Date confirmed</button></div>`:'';
+   return `<div class="crd${c.st==='draft'?' draft':''}"><div class="meta">${head}</div><div class="qq">${esc(c.q)}</div>${c.edit?`<textarea id="ce-${c.id}" style="margin:6px 0">${esc(c.p)}</textarea>`:''}<div class="aa"${c.edit?' style="display:none"':''}><b>${esc(c.h)}${/[?.!]$/.test(c.h)?'':'.'}</b> ${esc(c.p)}</div><div class="src">Source: ${esc(c.src)}</div>${c.fix&&c.st==='draft'?`<div class="src" style="color:var(--warn);font-weight:600;margin-top:4px">${esc(c.fix)}</div>`:''}${acts}</div>`};
+  const vis=C.filter(c=>c.st!=='off');
+  return `<div class="stats"><div><b>${live}</b><span>live answer cards</span></div><div><b>${uses.toLocaleString('en-CA')}</b><span>answers given this term</span></div><div><b>${need}</b><span>waiting for an advisor</span></div></div>
+  <div class="cintro">Cards are ranked by how often each question came up in September's emails (names removed). Most start from advisors' <b>existing templates</b>. <b>Microsoft Copilot</b>, Carleton's approved AI, drafts only the gaps, from official pages. An advisor approves each card <b>once</b>; it comes back if its source page changes.</div>`+
+  vis.filter(c=>c.st!=='live').map(row).join('')+vis.filter(c=>c.st==='live').sort((a,b)=>(b.fresh?1:0)-(a.fresh?1:0)||b.used-a.used).map(row).join('');}
+ const req=s.inbox.filter(m=>m.type!=='auto').length,tags={ov:['t-ov','Override'],ex:['t-ex','Exception'],ot:['t-ot','Question'],urg:['t-urg','Urgent'],auto:['t-auto','Auto-answered']};
+ const cnt=k=>s.inbox.filter(m=>m.type===k).length;
+ return `<div class="stats"><div><b>${s.res+cnt('auto')}</b><span>answered with no advisor time</span></div><div><b>${req}/${req}</b><span>requests arrived complete</span></div><div><b>${(s.res+cnt('auto')+req)*4} min</b><span>advisor time saved today</span></div></div>
+ <div class="folders">${cnt('urg')?`<span>Urgent ${cnt('urg')}</span>`:''}<span>Overrides ${cnt('ov')}</span><span>Exceptions ${cnt('ex')}</span><span>Questions ${cnt('ot')}</span><span>Auto-answered ${cnt('auto')}</span><span>Sorted by Outlook rules on the subject line</span></div>`+
+ s.inbox.map((m,i)=>`<div class="mail${m.fresh&&i===0?' new':''}"><button data-a="open:${i}" aria-expanded="${s.open===i}"><span class="tag ${tags[m.type][0]}">${tags[m.type][1]}</span><span class="subj">${esc(m.subj)}</span><span class="time">${esc(m.time)}</span><span class="from">${esc(m.from)}</span>${m.done?`<span class="done-b">&#10003; ${esc(m.done)}</span>`:`<span class="ok-b">&#10003; ${m.type==='auto'?'No action needed':'Complete'}</span>`}</button>${s.open===i?`<div class="det"><div class="sum">${m.f.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>${m.type==='auto'||m.done?'':`<div class="tpl">${m.type==='urg'?`<button data-a="ia:cl:${i}">Call the student</button><button data-a="ia:bk:${i}">Book a meeting today</button>`:m.type==='ot'?(m.draft?`<div class="cdraft"><b>Copilot draft, from your templates. Review before sending.</b><p>${esc(cpDraft(m))}</p></div><button class="yes" data-a="ia:rp:${i}">Send</button><button data-a="cpx:${i}">Discard draft</button>`:`<button class="yes" data-a="cpd:${i}">Draft reply with Copilot</button><button data-a="ia:rp:${i}">Reply (template)</button><button data-a="ia:bk:${i}">Book a meeting</button>`):`<button data-a="ia:ap:${i}">Approve (template)</button><button data-a="ia:dc:${i}">Decline (template)</button><button data-a="ia:bk:${i}">Book a meeting</button>`}</div>`}</div>`:''}</div>`).join('');};
+const cpDraft=m=>{const nm=(m.from.match(/for ([A-Za-z]+)/)||[,'there'])[1];const fv=n=>(m.f.find(x=>x[0]===n)||[])[1]||'';const chk=fv('Already checked');const sit=fv('Situation');return `Hi ${nm}, thanks for checking ${chk&&chk!=='Nothing yet'?chk.toLowerCase().replace('website','the website').replace('degree audit','your degree audit').replace(', ',' and '):'the website'} first. About your question ("${sit}"): I'll check which of your courses count toward the new program and confirm what moves over. The quickest next step is a 20-minute meeting; book a time with the link below.`};
+const render=()=>{const r=s.stack[s.stack.length-1];document.getElementById('pushbox').innerHTML=s.note?`<button class="push" data-a="nx"><b>Sprott Advising &middot; now</b>${esc(s.note)}</button>`:'';const [t,h]=V[r]();T.textContent=t;B.innerHTML=h;B.scrollTop=0;BK.hidden=s.stack.length<2;
+ document.getElementById('tCards').className=s.tab==='cards'?'on':'';document.getElementById('tNow').className=s.tab==='now'?'on':'';document.getElementById('tBefore').className=s.tab==='before'?'on':'';IB.innerHTML=inboxHTML();
+ const cq=document.getElementById('cq');if(cq){cq.addEventListener('input',e=>{s.cq=e.target.value;document.getElementById('clist').innerHTML=clist()})}
+ const f=document.getElementById('sf');if(f)f.addEventListener('submit',e=>{e.preventDefault();s.q=document.getElementById('sq').value.trim();if(s.q){const h=match(s.q);if(h)h.used++;go('ans')}});};
+const act=a=>{const [k,v]=a.split(/:(.*)/s);
+ const ovn=document.getElementById('ovn');if(ovn)s.ov.n=ovn.value;const ots=document.getElementById('ots');if(ots)s.ot.t=ots.value;const urn0=document.getElementById('urn');if(urn0)s.ur.n=urn0.value;
+ if(k==='go')return go(v);
+ if(k==='home')return home();
+ if(k==='cal'){s.cal=true;return render()}
+ if(k==='yes'){s.res++;s.q='';s.stack=['home','thanks'];return render()}
+ if(k==='person'){s.ot.t=s.ot.t||s.q;return go('ot')}
+ if(k==='ovc'){s.ov={c:v};s.cq='';return go('ov2')}
+ if(k==='ovs'){s.ov.s=v;return go('ov3')}
+ if(k==='ovb'){s.ov.b=v;delete s.ov.w;return go(v==='Prerequisite'?'ov4':v==='Something else'?'ovx':'ov5')}
+ if(k==='ovrev'){s.ov.rev=true;s.ov.n='Asked for advisor review after the rule message';return go('ov5')}
+ if(k==='ovxn'){const x=document.getElementById('ovx');s.ov.x=x?x.value.trim():'';return go('ov5')}
+ if(k==='ovw'){s.ov.w=v;return go(v==='High school'||v==='I have not taken it'?'ovno':'ov5')}
+ if(k==='ovsend'){const o=s.ov,f=[['Student #',SNUM],['Course',o.c+' '+o.s],['Blocked by',o.b]];if(o.w)f.push(['Prerequisite',o.w]);if(o.x)f.push(['Details',o.x]);if(o.n)f.push(['Note',o.n]);if(o.rev)f.push(['Rule message','Shown; student asked for review']);
+  s.last={f};send({type:'ov',subj:`[OVERRIDE] ${o.c} ${o.s} | ${SNUM} | ${o.b}${o.rev?' | REVIEW REQUESTED':''}`,from:'Ask Sprott for Jordan L.',f},{title:o.c+' '+o.s,kind:(o.b==='Prerequisite'?'Prerequisite':o.b)+' override'});s.stack=['home','done'];return render()}
+ if(k==='sc'){s.sch.has(v)?s.sch.delete(v):s.sch.add(v);return render()}
+ if(k==='fix'){REQ.forEach(r=>s.sch.add(r.c));if(!ELECT.some(e=>s.sch.has(e)))s.sch.add(ELECT[0]);return render()}
+ if(k==='mx'){s.ex={k:v};return go('mx')}
+ if(k==='exr'){s.ex.r=v;return go('exf')}
+ if(k==='exc'){s.ex.c=v;return render()}
+ if(k==='att'){s.ex.att=!s.ex.att;return render()}
+ if(k==='exsend'){const e=s.ex,lbl=e.k==='add'?'Late add':'Late withdrawal',f=[['Student #',SNUM],['Course',e.c],['Request',lbl],['Reason',e.r]];if(e.k==='late')f.push(['Documents',e.att?'Attached':'To follow']);
+  s.last={f};send({type:'ex',subj:`[EXCEPTION] ${lbl} | ${SNUM} | ${e.r}`,from:'Ask Sprott for Jordan L.',f},{title:e.c,kind:lbl});s.stack=['home','done'];return render()}
+ if(k==='oc'){s.ot.chk.has(v)?s.ot.chk.delete(v):s.ot.chk.add(v);return render()}
+ if(k==='otsend'){const t=(s.ot.t||'').trim()||'(no details given)',chk=[...s.ot.chk].join(', ')||'Nothing yet',f=[['Student #',SNUM],['Already checked',chk],['Situation',t]];
+  s.last={f};send({type:'ot',subj:`[QUESTION] ${t.slice(0,40)}${t.length>40?'...':''} | ${SNUM}`,from:'Ask Sprott for Jordan L.',f},{title:'Question for an advisor',kind:t.slice(0,60)});s.stack=['home','done'];s.q='';return render()}
+ if(k==='ia'){const [w,ix]=v.split(':');const m=s.inbox[+ix];if(!m)return;const fv=n=>(m.f.find(x=>x[0]===n)||[])[1]||'';const c=fv('Course'),rq=fv('Request')||'request';
+  const L={ap:['Approved',m.type==='ov'?`Your override for ${c} was approved. Register in Carleton Central now.`:`Your ${rq.toLowerCase()} for ${c} was approved.`],dc:['Declined',`Your request for ${c} wasn't approved. Tap to see what you can do instead.`],bk:['Meeting offered','An advisor offered you a meeting. Tap to pick a time.'],cl:['Call booked','An advisor will call you today.'],rp:['Replied','An advisor answered your question. Tap to read it.']}[w];
+  m.done=L[0];if(/Jordan/.test(m.from))s.note=L[1];const rq2=s.reqs.find(r=>r.rid===m.rid);if(rq2){rq2.st={ap:'approved',dc:'declined',bk:'meeting',cl:'call',rp:'replied'}[w];rq2.next={ap:m.type==='ov'?'Approved. Next step: register in Carleton Central.':'Approved. Details are in your Carleton email.',dc:'Not approved. Tap Get into a course to see other options, or book a meeting.',bk:'An advisor offered a meeting. Pick a time from the link in your Carleton email.',cl:'An advisor will call you today.',rp:'An advisor answered. Check your Carleton email.'}[w]}return render()}
+ if(k==='cpd'){const m=s.inbox[+v];if(m)m.draft=true;return render()}
+ if(k==='cpx'){const m=s.inbox[+v];if(m)m.draft=false;return render()}
+ if(k==='nx'){s.note=null;s.stack=['home','reqs'];return render()}
+ if(k==='urr'){s.ur.r=v;return render()}
+ if(k==='ursend'){const urn=document.getElementById('urn');const n=urn?urn.value.trim():'';const f=[['Student #',SNUM],['Concern',s.ur.r]];if(n)f.push(['Note',n]);
+  send({type:'urg',subj:`[URGENT] ${s.ur.r} | ${SNUM}`,from:'Ask Sprott for Jordan L.',f},{title:'Urgent: talk to an advisor',kind:s.ur.r,next:'You are at the top of the list. Target: contact within 1 business day.'});s.ur={};s.stack=['home','urdone'];return render()}
+ if(k==='cap'){const c=s.cards.find(x=>x.id===v);if(c){c.st='live';c.fresh=c.st==='live'&&c.used===0;c.src=c.src.replace(/ \(updated.*\)/,'')}return render()}
+ if(k==='ced'){const c=s.cards.find(x=>x.id===v);if(c)c.edit=true;return render()}
+ if(k==='cex'){const c=s.cards.find(x=>x.id===v);if(c)c.edit=false;return render()}
+ if(k==='csv'){const c=s.cards.find(x=>x.id===v),ta=document.getElementById('ce-'+v);if(c){if(ta&&ta.value.trim())c.p=ta.value.trim();c.edit=false;c.st='live';c.fresh=true}return render()}
+ if(k==='cre'){const c=s.cards.find(x=>x.id===v);if(c)c.st='off';return render()}
+ if(k==='open'){s.open=s.open===+v?-1:+v;return render()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.preventDefault();act(b.dataset.a)}});
+BK.addEventListener('click',()=>{if(s.stack.length>1){s.stack.pop();render()}});
+document.getElementById('reset').addEventListener('click',reset);
+document.getElementById('tNow').addEventListener('click',()=>{s.tab='now';render()});
+document.getElementById('tBefore').addEventListener('click',()=>{s.tab='before';render()});
+document.getElementById('tCards').addEventListener('click',()=>{s.tab='cards';render()});
+const mode=()=>{const solo=location.hash==='#student';document.body.classList.toggle('solo',solo);document.getElementById('modes').innerHTML=solo?'Student-only test view. <a href="#">Show the advisor side</a>':'<a href="#student">Open the student-only test view</a> (for testers)'};
+window.addEventListener('hashchange',mode);mode();
+reset();
+}
+</script>
+</body>
+</html>
